@@ -5,7 +5,7 @@ class Transform:
     """
     Responsável por transformar os dados brutos extraídos das APIs da
     Open-Meteo, deixando-os prontos para carga em um banco relacional
-    (SQLite).
+    (NeonDB).
     """
 
     def __init__(self):
@@ -14,7 +14,7 @@ class Transform:
     def transform_clima(self, data: dict) -> pd.DataFrame:
         """
         Converte o resultado bruto da Forecast API da Open-Meteo em um
-        DataFrame com uma linha por hora, pronto para carga no SQLite.
+        DataFrame com uma linha por hora, pronto para carga no NeonDB.
 
         Atributos:
             data: dicionário no formato retornado pela Open-Meteo (o
@@ -41,7 +41,7 @@ class Transform:
         """
         Converte o resultado bruto da Air Quality API da Open-Meteo em
         um DataFrame com uma linha por hora, pronto para carga no
-        SQLite.
+        NeonDB.
 
         Atributos:
             data: dicionário no formato retornado pela Open-Meteo (o
