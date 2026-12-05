@@ -142,7 +142,7 @@ def transformar_qualidade_ar(documento: dict) -> pd.DataFrame:
     tags=["load", "neondb"],
 )
 def carregar_neon(df: pd.DataFrame, tabela: str) -> int:
-    """Recria a tabela no NeonDB e carrega o DataFrame transformado."""
+    """Carrega o DataFrame no NeonDB, substituindo as linhas anteriores da mesma cidade (carga idempotente)."""
     ld = Load()
     try:
         ld.load_neon(df=df, nome_tabela=tabela)

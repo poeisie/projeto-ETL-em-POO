@@ -24,6 +24,21 @@ Pipeline de ETL desenvolvido em Python com orientacao a objetos para coletar dad
 | Transformacao | Python + pandas | DataFrames prontos para carga relacional |
 | Armazenamento final | NeonDB | Tabelas `clima` e `qualidade_ar` |
 
+## Tecnologias
+
+| Categoria | Tecnologia | Uso no projeto |
+| --- | --- | --- |
+| API publica | Open-Meteo (Forecast e Air Quality) | Fonte dos dados de clima e qualidade do ar, sem chave de acesso |
+| Banco NoSQL (camada bronze) | MongoDB Atlas + `pymongo` | Guarda a resposta bruta da API com `data_extracao` |
+| Banco relacional (camada prata) | NeonDB (PostgreSQL) + `psycopg2` | Guarda os dados tratados, lidos pelos produtos |
+| Transformacao | pandas | Converte os documentos brutos em tabelas |
+| Orquestracao e agendamento | Prefect 3 | Tasks com novas tentativas, flow paralelo e execucao de hora em hora |
+| Dashboard | Streamlit + Plotly | Indicadores, graficos, ranking e mapa |
+| Servidor MCP | FastMCP | Expoe o NeonDB para apps de IA |
+| Assistente | OpenAI (`openai`) | Pergunta em portugues -> SQL -> resposta |
+| Configuracao | python-dotenv | Credenciais lidas do `.env`, fora do codigo |
+| Testes | mongomock, SQLite | Validacao local sem depender da nuvem |
+
 ## Fluxo da ETL
 
 ```text
@@ -121,7 +136,7 @@ O programa executa quatro etapas:
 1. Consulta a Open-Meteo para a cidade configurada.
 2. Grava as respostas brutas nas colecoes do MongoDB Atlas.
 3. Le os documentos do Atlas e transforma os dados com pandas.
-4. Recria e carrega as tabelas transformadas no NeonDB.
+4. Carrega as tabelas transformadas no NeonDB de forma idempotente: as linhas anteriores da cidade sao apagadas e substituidas na mesma transacao, entao rodar de novo nao duplica dados.
 
 Durante a demonstracao, verifique:
 
@@ -144,7 +159,7 @@ O arquivo `flow_etl.py` transforma a pipeline em um fluxo orquestrado pelo [Pref
 | Salvar dados brutos no MongoDB Atlas | Grava a resposta bruta | 2 (a cada 5 s) |
 | Ler dados brutos do MongoDB Atlas | Le o documento mais recente | 2 (a cada 5 s) |
 | Transformar clima / qualidade do ar | Gera o DataFrame com pandas | - |
-| Carregar no NeonDB | Recria e carrega a tabela | 2 (a cada 10 s) |
+| Carregar no NeonDB | Substitui as linhas da cidade (carga idempotente) | 2 (a cada 10 s) |
 
 - Os ramos de clima e de qualidade do ar sao independentes e rodam em paralelo.
 - Dentro de cada ramo, uma task so comeca quando a anterior termina com sucesso. A leitura do MongoDB depende explicitamente da gravacao (`wait_for`), ja que nao recebe dados dela.
@@ -349,5 +364,5 @@ NeonDB - camada prata (tabelas clima e qualidade_ar, carga sem duplicar por cida
 - [Open-Meteo](https://open-meteo.com/)
 - [MongoDB Atlas](https://www.mongodb.com/atlas)
 - [NeonDB](https://neon.tech/)
-- [Branch de entrega](https://github.com/poeisie/projeto-ETL-em-POO/tree/entrega-etl-neon)
+- [Repositorio do projeto](https://github.com/poeisie/projeto-ETL-em-POO)
 
